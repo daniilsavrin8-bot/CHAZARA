@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHAZARA</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif;}
+
+body{
+    background:#0b0707;
+    color:#f5e6d3;
+}
+
+/* HEADER */
+header{
+    position:fixed;
+    width:100%;
+    top:0;
+    padding:15px 30px;
+    display:flex;
+    justify-content:space-between;
+    background:rgba(0,0,0,0.5);
+    backdrop-filter:blur(10px);
+    z-index:1000;
+}
+
+.logo{
+    font-size:26px;
+    letter-spacing:5px;
+    color:#e6c89f;
+}
+
+/* HERO */
+.hero{
+    height:100vh;
+    background:linear-gradient(#00000099,#00000099),
+    url('https://picsum.photos/1920/1080?dark') center/cover;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+}
+
+.hero h1{
+    font-size:70px;
+    letter-spacing:10px;
+}
+
+/* BUTTON */
+.btn{
+    margin-top:20px;
+    padding:12px 25px;
+    border:1px solid #e6c89f;
+    background:transparent;
+    color:#e6c89f;
+    cursor:pointer;
+}
+
+.btn:hover{
+    background:#e6c89f;
+    color:black;
+}
+
+/* CATALOG */
+.catalog{
+    padding:100px 20px;
+}
+
+.cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:30px;
+}
+
+.card{
+    background:#140c0c;
+    border-radius:15px;
+    overflow:hidden;
+    transition:0.4s;
+}
+
+.card:hover{
+    transform:scale(1.05);
+}
+
+.card img{
+    width:100%;
+    height:350px;
+    object-fit:cover;
+}
+
+/* CART */
+.cart{
+    position:fixed;
+    right:0;
+    top:0;
+    width:300px;
+    height:100%;
+    background:#120909;
+    padding:20px;
+    transform:translateX(100%);
+    transition:0.4s;
+}
+
+.cart.active{
+    transform:translateX(0);
+}
+
+/* MOBILE */
+@media(max-width:768px){
+.hero h1{font-size:40px;}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">CHAZARA</div>
+    <div onclick="toggleCart()" style="cursor:pointer;">🛒</div>
+</header>
+
+<section class="hero">
+    <h1>CHAZARA</h1>
+    <p>Luxury Collection</p>
+    <button class="btn" onclick="scrollToCatalog()">Смотреть</button>
+</section>
+
+<section class="catalog" id="catalog">
+    <h2>Каталог</h2>
+    <div class="cards" id="products"></div>
+</section>
+
+<div class="cart" id="cart">
+    <h2>Корзина</h2>
+    <div id="cartItems"></div>
+    <h3 id="total"></h3>
+</div>
+
+<script>
+
+/* ТВОИ ТОВАРЫ */
+const products = [
+{
+    id:1,
+    name:"CHAZARA Classic",
+    price:1500,
+    image:"/mnt/data/564984A3-DF9E-4EC6-8449-CBDF17457A68.jpeg"
+},
+{
+    id:2,
+    name:"CHAZARA Pattern",
+    price:1500,
+    image:"/mnt/data/A786B63A-C765-45FE-B71B-57E025B3BAD3.jpeg"
+}
+];
+
+let cart = [];
+
+/* LOAD PRODUCTS */
+const container = document.getElementById("products");
+
+products.forEach(p=>{
+    container.innerHTML += `
+    <div class="card">
+        <img src="${p.image}">
+        <h3>${p.name}</h3>
+        <p>${p.price} ₽</p>
+        <button class="btn" onclick="addToCart(${p.id})">Купить</button>
+    </div>`;
+});
+
+/* CART */
+function addToCart(id){
+    const product = products.find(p=>p.id===id);
+    cart.push(product);
+    renderCart();
+}
+
+function renderCart(){
+    const box = document.getElementById("cartItems");
+    let total = 0;
+    box.innerHTML='';
+
+    cart.forEach((item,i)=>{
+        total += item.price;
+
+        box.innerHTML += `
+        <div>
+            ${item.name} - ${item.price} ₽
+            <span onclick="removeItem(${i})" style="color:red;cursor:pointer;"> ✖ </span>
+        </div>`;
+    });
+
+    document.getElementById("total").innerText = "Итого: " + total + " ₽";
+}
+
+function removeItem(i){
+    cart.splice(i,1);
+    renderCart();
+}
+
+function toggleCart(){
+    document.getElementById("cart").classList.toggle("active");
+}
+
+function scrollToCatalog(){
+    document.getElementById("catalog").scrollIntoView({behavior:'smooth'});
+}
+
+</script>
+
+</body>
+</html>
